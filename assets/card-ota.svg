@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" role="img" aria-label="Four attacks on an ESP32 firmware update, each stopped by the secure updater">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#080E1B"/><stop offset="1" stop-color="#0E1728"/></linearGradient>
+</defs>
+<style>
+  .mo { font-family: ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace; }
+  .nm { font-family: Inter,"Helvetica Neue",Helvetica,"Segoe UI",system-ui,Arial,sans-serif; }
+  .r1,.r2,.r3,.r4 { opacity:0; animation: rv 8s ease-out infinite; }
+  .r2 { animation-delay:.9s } .r3 { animation-delay:1.8s } .r4 { animation-delay:2.7s }
+  @keyframes rv { 0%{opacity:0;transform:translateX(-14px)} 8%,86%{opacity:1;transform:none} 96%,100%{opacity:0} }
+  @media (prefers-reduced-motion: reduce) { .r1,.r2,.r3,.r4 { opacity:1; animation:none } }
+</style>
+<rect width="760" height="430" rx="14" fill="url(#bg)"/>
+<rect x="0.5" y="0.5" width="759" height="429" rx="14" fill="none" stroke="#1B2C47" stroke-width="1" opacity="0.6"/>
+<text class="mo" x="30" y="44" font-size="14" fill="#8295AE" letter-spacing="1.3">ATTACKS ON THE UPDATE CHANNEL</text>
+<g class="nm" font-size="15">
+<g class="r1" transform="translate(30,78)">
+  <rect width="700" height="58" rx="10" fill="#0B1424" stroke="#1B2C47"/>
+  <text x="20" y="25" font-weight="700" fill="#E6ECF5">Eavesdropping</text>
+  <text class="mo" x="20" y="45" font-size="12" fill="#8295AE">search the capture for a string inside the image</text>
+  <text class="mo" x="680" y="25" font-size="13" font-weight="700" fill="#2BD4E8" text-anchor="end">0 PACKETS FOUND</text>
+  <text class="mo" x="680" y="45" font-size="12" fill="#8295AE" text-anchor="end">ML-KEM + HKDF + AEAD</text>
+</g>
+<g class="r2" transform="translate(30,148)">
+  <rect width="700" height="58" rx="10" fill="#0B1424" stroke="#1B2C47"/>
+  <text x="20" y="25" font-weight="700" fill="#E6ECF5">Fake update server</text>
+  <text class="mo" x="20" y="45" font-size="12" fill="#8295AE">attacker signs with its own keys</text>
+  <text class="mo" x="680" y="25" font-size="13" font-weight="700" fill="#FF4D7E" text-anchor="end">REJECTED · 294 ms</text>
+  <text class="mo" x="680" y="45" font-size="12" fill="#8295AE" text-anchor="end">ML-DSA-44 signature</text>
+</g>
+<g class="r3" transform="translate(30,218)">
+  <rect width="700" height="58" rx="10" fill="#0B1424" stroke="#1B2C47"/>
+  <text x="20" y="25" font-weight="700" fill="#E6ECF5">Rollback</text>
+  <text class="mo" x="20" y="45" font-size="12" fill="#8295AE">genuine, validly signed, but older</text>
+  <text class="mo" x="680" y="25" font-size="13" font-weight="700" fill="#FF4D7E" text-anchor="end">REJECTED · 245 ms</text>
+  <text class="mo" x="680" y="45" font-size="12" fill="#8295AE" text-anchor="end">version counter in NVS</text>
+</g>
+<g class="r4" transform="translate(30,288)">
+  <rect width="700" height="58" rx="10" fill="#0B1424" stroke="#1B2C47"/>
+  <text x="20" y="25" font-weight="700" fill="#E6ECF5">Tampering</text>
+  <text class="mo" x="20" y="45" font-size="12" fill="#8295AE">bytes altered in transit</text>
+  <text class="mo" x="680" y="25" font-size="13" font-weight="700" fill="#F5B544" text-anchor="end">AUTH FAILED · boot partition kept</text>
+  <text class="mo" x="680" y="45" font-size="12" fill="#8295AE" text-anchor="end">AEAD tag + signed SHA-256</text>
+</g>
+</g>
+<text class="mo" x="30" y="404" font-size="13" fill="#8295AE" letter-spacing="1.0" opacity="0.72">ML-KEM-512 · ML-DSA-44 · AES-256-GCM / ASCON-AEAD128</text>
+</svg>

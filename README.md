@@ -4,11 +4,38 @@
 
 Hi, I'm Inshal — a final-year Computer Engineering student at Abu Dhabi University, specialising in AI.
 
-Most of what I build takes a reading from the physical world and turns it into something a person can act on: a CubeSat that warns a ground operator seconds after a magnetic disturbance, a model that finds what changed between two satellite passes, a car that follows a lane from a camera alone. The rest is the platforms that carry that work — the maps, the dashboards, and the services behind them.
+Most of what I build takes a reading from the physical world and turns it into something a person can act on: a CubeSat that warns a ground operator seconds after a magnetic disturbance, a model that finds what changed between two satellite passes, a car that follows a lane from a camera alone, and an ESP32 that refuses to run any firmware it cannot verify. The rest is the platforms that carry that work — the maps, the dashboards, and the services behind them.
 
 ## Projects
 
 <table>
+<tr>
+<td width="38%" valign="top">
+  <img src="assets/card-ota.svg" width="100%" alt="Four attacks on an ESP32 firmware update, each stopped by the secure updater">
+</td>
+<td width="62%" valign="top">
+
+### [Post-Quantum Secure OTA for the ESP32](https://github.com/inshal8717/secure-ota-esp32-pqc)
+
+A secure over-the-air firmware updater for the ESP32. The board checks that an update comes from the real publisher, receives it encrypted, rejects tampered or old images, and keeps running its current firmware if anything fails. Built with a team for CEN 455, Fundamentals of Security of Embedded Systems.
+
+- ML-KEM-512 key exchange and ML-DSA-44 signatures, with the signature verified before the key is derived; the cipher (AES-256-GCM or Ascon-AEAD128) is chosen by a signed byte in the manifest
+- Anti-rollback through a version counter in NVS, and 1 KiB streaming decryption into the inactive OTA partition within about 146 kB of free heap
+- Built an insecure baseline first and ran four attacks on it, then repeated them on the secure build on a real board: eavesdropping, fake server, rollback and tampering were all stopped
+- Five-run measurements: the post-quantum handshake costs about 45 ms, and a full update takes about 6.5 s with AES-GCM and 8.1 s with Ascon, with an IEEE-style paper
+
+![C++](https://img.shields.io/badge/C++-0E1728?style=flat-square&logo=cplusplus&logoColor=4FC3F7)
+![ESP32](https://img.shields.io/badge/ESP32-0E1728?style=flat-square&logo=espressif&logoColor=FF4D7E)
+![Python](https://img.shields.io/badge/Python-0E1728?style=flat-square&logo=python&logoColor=4DA3E0)
+![ML-KEM](https://img.shields.io/badge/ML--KEM-0E1728?style=flat-square&logoColor=white)
+![ML-DSA](https://img.shields.io/badge/ML--DSA-0E1728?style=flat-square&logoColor=white)
+![Ascon](https://img.shields.io/badge/Ascon-0E1728?style=flat-square&logoColor=white)
+
+**[Repository](https://github.com/inshal8717/secure-ota-esp32-pqc)**
+
+</td>
+</tr>
+
 <tr>
 <td width="38%" valign="top">
   <img src="assets/card-helios.svg" width="100%" alt="Magnetic field change rising past the warning and alert thresholds">
@@ -67,16 +94,19 @@ A community tourism marketplace connecting visitors with farmers, guides and loc
 
 ### [EmergencyConnectUAE](https://github.com/inshal8717/EmergencyConnectUAE)
 
-An emergency-services coordination platform that puts dispatchers, responders, hospitals and admins on one incident picture.
+A distributed emergency coordination platform that puts dispatchers, responders, hospitals and admins on one incident picture. Built with a team for CSC408, Distributed Information Systems.
 
-- Geospatial incident mapping on PostgreSQL with PostGIS spatial indexing
-- Real-time incident management, responder assignment and routing, and hospital resource tracking
-- Multi-factor auth and role-based access control across five user roles, through Supabase
+- A Spring Boot 3 API on Java 21 with Redis distributed locks (Redisson), so two dispatchers can never assign the same unit
+- JWTs validated against Supabase and then checked against a live Redis session, so sessions can be revoked; TOTP MFA and role-based access control across five roles
+- PostGIS proximity search for the nearest units and hospitals, plus a Redis priority queue that ranks open incidents by criticality and age
+- Per-IP rate limiting, an IP blacklist, security headers and an audit log that records denied attempts
 
 ![Java](https://img.shields.io/badge/Java-0E1728?style=flat-square&logo=openjdk&logoColor=ED8B00)
-![TypeScript](https://img.shields.io/badge/TypeScript-0E1728?style=flat-square&logo=typescript&logoColor=4FA3F7)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-0E1728?style=flat-square&logo=springboot&logoColor=6DB33F)
+![Redis](https://img.shields.io/badge/Redis-0E1728?style=flat-square&logo=redis&logoColor=FF4438)
 ![PostGIS](https://img.shields.io/badge/PostGIS-0E1728?style=flat-square&logo=postgresql&logoColor=6D8CFF)
 ![Supabase](https://img.shields.io/badge/Supabase-0E1728?style=flat-square&logo=supabase&logoColor=3FCF8E)
+![TypeScript](https://img.shields.io/badge/TypeScript-0E1728?style=flat-square&logo=typescript&logoColor=4FA3F7)
 
 **[Repository](https://github.com/inshal8717/EmergencyConnectUAE)**
 
@@ -89,20 +119,22 @@ An emergency-services coordination platform that puts dispatchers, responders, h
 </td>
 <td width="62%" valign="top">
 
-### [Satellite Change Detection](https://github.com/inshal8717/self-supervised-satellite-change-detection-train)
+### [Orbital Change Detection](https://github.com/inshal8717/Orbital-Change-Detection)
 
-A PyTorch pipeline that learns Sentinel-2 image representations from unlabelled imagery using temporal contrastive pretraining, so no human labels are needed for training.
+Give it two Sentinel-2 images of the same place, taken months apart, and it marks the pixels that changed. A frozen SSL4EO-S12 ResNet-50 foundation encoder does the feature extraction, and only a small change head is trained on top.
 
-- Dense feature-distance change maps, with unsupervised Otsu thresholding and morphological cleanup
-- Real before and after pairs pulled from Microsoft Planetary Computer and co-registered to a UTM grid
-- A Streamlit dashboard with change heatmaps, binary masks, IoU, F1 and AUROC metrics, and tiled inference for large scenes
+- Multi-scale feature differences from five encoder scales, merged by a small decoder into a per-pixel change probability
+- Evaluated on the OSCD benchmark: pooled F1 of about 0.53 on the 10 test scenes against 0.33 for the best colour difference, beating it on every test scene across three seeds
+- A strict protocol: the threshold is fitted on development scenes only, and the test scenes were scored once, recorded in a ledger
+- A CLI, a Streamlit dashboard, Docker and CI; it has only been tested on urban change
 
 ![Python](https://img.shields.io/badge/Python-0E1728?style=flat-square&logo=python&logoColor=4DA3E0)
 ![PyTorch](https://img.shields.io/badge/PyTorch-0E1728?style=flat-square&logo=pytorch&logoColor=EE4C2C)
 ![NumPy](https://img.shields.io/badge/NumPy-0E1728?style=flat-square&logo=numpy&logoColor=4DABF7)
 ![Streamlit](https://img.shields.io/badge/Streamlit-0E1728?style=flat-square&logo=streamlit&logoColor=FF4B4B)
+![Docker](https://img.shields.io/badge/Docker-0E1728?style=flat-square&logo=docker&logoColor=2496ED)
 
-**[Repository](https://github.com/inshal8717/self-supervised-satellite-change-detection-train)**
+**[Repository](https://github.com/inshal8717/Orbital-Change-Detection)**
 
 </td>
 </tr>
@@ -141,6 +173,7 @@ Languages
 ![JavaScript](https://img.shields.io/badge/JavaScript-0E1728?style=flat-square&logo=javascript&logoColor=F7DF1E)
 ![Java](https://img.shields.io/badge/Java-0E1728?style=flat-square&logo=openjdk&logoColor=ED8B00)
 ![C++](https://img.shields.io/badge/C++-0E1728?style=flat-square&logo=cplusplus&logoColor=4FC3F7)
+![C](https://img.shields.io/badge/C-0E1728?style=flat-square&logo=c&logoColor=7FB2FF)
 
 Machine learning and vision
 &nbsp;
@@ -157,6 +190,16 @@ Platforms and data
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-0E1728?style=flat-square&logo=postgresql&logoColor=6D8CFF)
 ![Vercel](https://img.shields.io/badge/Vercel-0E1728?style=flat-square&logo=vercel&logoColor=FFFFFF)
 ![Redis](https://img.shields.io/badge/Redis-0E1728?style=flat-square&logo=redis&logoColor=FF4438)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-0E1728?style=flat-square&logo=springboot&logoColor=6DB33F)
+![Docker](https://img.shields.io/badge/Docker-0E1728?style=flat-square&logo=docker&logoColor=2496ED)
+
+Security
+&nbsp;
+![ML-KEM](https://img.shields.io/badge/ML--KEM-0E1728?style=flat-square&logoColor=white)
+![ML-DSA](https://img.shields.io/badge/ML--DSA-0E1728?style=flat-square&logoColor=white)
+![AES-GCM](https://img.shields.io/badge/AES--GCM-0E1728?style=flat-square&logoColor=white)
+![Ascon](https://img.shields.io/badge/Ascon-0E1728?style=flat-square&logoColor=white)
+![JWT](https://img.shields.io/badge/JWT-0E1728?style=flat-square&logo=jsonwebtokens&logoColor=FB015B)
 
 Robotics and embedded
 &nbsp;
