@@ -4,7 +4,7 @@
 
 Hi, I'm Inshal — a final-year Computer Engineering student at Abu Dhabi University, specialising in AI.
 
-Most of what I build takes a reading from the physical world and turns it into something a person can act on: a CubeSat that warns a ground operator seconds after a magnetic disturbance, a model that finds what changed between two satellite passes, a car that follows a lane from a camera alone, and an ESP32 that refuses to run any firmware it cannot verify. The rest is the platforms that carry that work — the maps, the dashboards, and the services behind them.
+Most of what I build takes a reading from the physical world and turns it into something a person can act on: a CubeSat that warns a ground operator seconds after a magnetic disturbance, a model that finds what changed between two satellite passes, a car that follows a lane from a camera alone, and an ESP32 that refuses to run any firmware it cannot verify, and lastly, a system that stores and works with information reliably, can be scaled and is secure. The rest is the platforms that carry that work — the maps, the dashboards, and the services behind them.
 
 ## Projects
 
